@@ -9,7 +9,7 @@ A programmable digital transmitter and synchronized receiver were implemented in
 
 ## Key Results
 
-- Validated operation from 100 kHz to 10.417 MHz.
+- Tested four discrete frequencies from 100 kHz to 10.417 MHz; all unloaded tests passed, while the 470 pF load caused errors at the two highest frequencies.
 - Conducted eight quantitative digital validation tests covering approximately 336 million samples.
 - Observed zero detected errors across approximately 165 million samples without external capacitive loading.
 - Identified approximately 50% sample error rates at higher frequencies under capacitive loading.
@@ -117,6 +117,9 @@ Final configuration: 100 Ω series resistor, 8 mA DRIVE setting, FAST slew rate.
 | 4.808 MHz | 3.38 V | 1.12 V |
 | 10.417 MHz | 2.57 V | 0.574 V |
 
+> **Measurement provenance (Rev. 1.1):** The CH2 Vpp values in the final test table are taken from the eight archived oscilloscope BMP captures. The original report also contains measurements from other characterization settings; see Appendix B in `documentation/FPGA_Validation_Report_Rev1_1.pdf` for reconciliation.
+
+
 These values were extracted from the archived oscilloscope screenshots. Earlier measurements showed some variation.
 
 [Oscilloscope captures](measurements/oscilloscope/)
@@ -211,6 +214,25 @@ FPGA-Signal-Integrity-Validation/
 - [Verilog source code](rtl/)
 - [FPGA constraints](constraints/)
 - [Experimental measurements](measurements/)
+- [Vivado implementation timing evidence](evidence/timing/)
+
+
+## Implemented FPGA Timing (Vivado 2017.4)
+
+The archived reports were generated on 9 December 2026 from the implemented `signal_validator` design targeting the Zynq-7020 (`7z020-clg400`, speed grade -1).
+
+| Check | Implemented result |
+|---|---:|
+| System clock period | 8.000 ns (125 MHz) |
+| Worst setup slack (WNS) | +2.097 ns |
+| Total setup negative slack (TNS) | 0.000 ns |
+| Worst hold slack (WHS) | +0.043 ns |
+| Total hold negative slack (THS) | 0.000 ns |
+| Failing setup/hold endpoints | 0 / 0 |
+
+Vivado reports that all user-specified timing constraints are met. The separate JTAG debug clock is 30.303 MHz; the debug hub configuration property does **not** imply a 300 MHz system clock. The timing check also flags **four input ports and five output ports without I/O delay constraints**, so this is evidence of constrained internal implementation timing, **not** a complete external interface timing-margin analysis.
+
+Raw reports: [`clocks.rpt`](evidence/timing/clocks.rpt) and [`timing_summary.rpt`](evidence/timing/timing_summary.rpt).
 
 ## Experimental Limitations
 
